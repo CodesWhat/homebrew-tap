@@ -1,6 +1,6 @@
 cask "dilated" do
-  version "2.0.1"
-  sha256 "01d3eec84df1b6d6359bf5a04bf6c20aa13eb220261ba9a1f2128a8315662f49"
+  version "2.1.0"
+  sha256 "5afccd472780435f8b21f37c4377c44faf51c84b3bb911b57f98a3975e30bccd"
 
   url "https://github.com/CodesWhat/dilated/releases/download/v#{version}/Dilated-#{version}-macos-arm64.dmg"
   name "Dilated"
@@ -26,9 +26,6 @@ cask "dilated" do
   zap delete: "/private/etc/sudoers.d/dilated"
 
   caveats <<~EOS
-    Closed-lid mode is experimental.
-    Not yet verified on hardware: macOS26ClosedLid, macOS27ClosedLid, sudoRuleRevoked, appCrashRecovery, heartbeatExpiry, stopResume, guardTransitions, rebootRecovery, adminPromptCancelled, helperMigration, sudoRuleIntegrity, sparkleUpgrade, uninstallNormalSleep, nativeUI.
-
     Before upgrading, run dilated prepare-update, then brew upgrade --cask dilated.
     Reopen Dilated after the upgrade. Timers keep their original deadlines.
     Before removing, run dilated prepare-uninstall, then brew uninstall --cask dilated.
