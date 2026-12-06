@@ -108,7 +108,6 @@ expect "watch fails: says so" "$(grep -q 'cask-ci run 44912585826 did not pass; 
 expect "watch fails: no merger dispatch" "$(lacks 'cask-pr-merge.yml')"
 
 prview_calls() { grep -c '^pr view 12 ' "$tmp/gh.log"; }
-printf -v open_state 'OPEN\t'
 
 STUB_PR_LIST="12" STUB_DISPATCH_OUT="$url" STUB_VIEW_STATES=$'MERGED\tabc1234' run_script
 expect "merged first poll: exit 0" "$(rc_is 0)"
