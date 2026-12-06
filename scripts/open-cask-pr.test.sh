@@ -10,7 +10,8 @@ mkdir "$tmp/bin"
 
 # Stub gh: logs argv to $GH_LOG. `pr list` prints $STUB_PR_LIST, `pr create`
 # prints a PR URL, `workflow run cask-ci.yml` prints $STUB_DISPATCH_OUT, and
-# `run watch` exits $STUB_WATCH_EXIT.
+# `run watch` exits $STUB_WATCH_EXIT. `pr view` prints the n-th line of
+# $STUB_VIEW_STATES (tab-separated state and merge sha), repeating the last.
 cat >"$tmp/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >> "$GH_LOG"
@@ -27,6 +28,14 @@ case "$1 $2" in
     [ "$n" -le "${STUB_VIEW_FAILS:-0}" ] && { echo "HTTP 404: Not Found" >&2; exit 1; }
     exit 0 ;;
   "run watch") exit "${STUB_WATCH_EXIT:-0}" ;;
+  "pr view")
+    n=$(($(cat "$GH_PRVIEW_COUNT" 2>/dev/null || echo 0) + 1))
+    echo "$n" >"$GH_PRVIEW_COUNT"
+    states="$(printf '%b\n' "${STUB_VIEW_STATES:-MERGED\tabc1234}")"
+    line="$(printf '%s\n' "$states" | sed -n "${n}p")"
+    [ -z "$line" ] && line="$(printf '%s\n' "$states" | tail -n 1)"
+    printf '%s\n' "$line"
+    exit 0 ;;
 esac
 exit 0
 STUB
@@ -34,8 +43,9 @@ chmod +x "$tmp/bin/gh"
 
 run_script() {
   : >"$tmp/gh.log"
-  rm -f "$tmp/view.count"
-  out="$(PATH="$tmp/bin:$PATH" GH_LOG="$tmp/gh.log" GH_VIEW_COUNT="$tmp/view.count" \
+  rm -f "$tmp/view.count" "$tmp/prview.count"
+  out="$(PATH="$tmp/bin:$PATH" GH_LOG="$tmp/gh.log" GH_VIEW_COUNT="$tmp/view.count" GH_PRVIEW_COUNT="$tmp/prview.count" \
+    MERGE_POLL_SECONDS=0 \
     OPEN_CASK_PR_POLL_SECONDS=0 OPEN_CASK_PR_VISIBLE_TRIES=3 bash "$script" mouthtype/v1.2.3 title body 2>&1)"
   rc=$?
 }
@@ -96,6 +106,28 @@ STUB_PR_LIST="12" STUB_DISPATCH_OUT="$url" STUB_WATCH_EXIT=1 run_script
 expect "watch fails: exit 1" "$(rc_is 1)"
 expect "watch fails: says so" "$(grep -q 'cask-ci run 44912585826 did not pass; PR #12 left for a human.' <<<"$out" && echo 1 || echo 0)"
 expect "watch fails: no merger dispatch" "$(lacks 'cask-pr-merge.yml')"
+
+prview_calls() { grep -c '^pr view 12 ' "$tmp/gh.log"; }
+printf -v open_state 'OPEN\t'
+
+STUB_PR_LIST="12" STUB_DISPATCH_OUT="$url" STUB_VIEW_STATES=$'MERGED\tabc1234' run_script
+expect "merged first poll: exit 0" "$(rc_is 0)"
+expect "merged first poll: says so" "$(grep -qxF 'PR #12 merged as abc1234.' <<<"$out" && echo 1 || echo 0)"
+expect "merged first poll: one poll" "$([ "$(prview_calls)" = 1 ] && echo 1 || echo 0)"
+expect "merged first poll: merger dispatched before the wait" "$(has "$merge_call")"
+
+STUB_PR_LIST="12" STUB_DISPATCH_OUT="$url" STUB_VIEW_STATES=$'OPEN\t\nOPEN\t\nOPEN\t\nMERGED\tdef5678' run_script
+expect "merged after OPEN polls: exit 0" "$(rc_is 0)"
+expect "merged after OPEN polls: says so" "$(grep -qxF 'PR #12 merged as def5678.' <<<"$out" && echo 1 || echo 0)"
+expect "merged after OPEN polls: four polls" "$([ "$(prview_calls)" = 4 ] && echo 1 || echo 0)"
+
+STUB_PR_LIST="12" STUB_DISPATCH_OUT="$url" STUB_VIEW_STATES=$'OPEN\t\nCLOSED\t' run_script
+expect "closed unmerged: exit 1" "$(rc_is 1)"
+expect "closed unmerged: error" "$(grep -q '::error::PR #12 was closed without merging' <<<"$out" && echo 1 || echo 0)"
+
+STUB_PR_LIST="12" STUB_DISPATCH_OUT="$url" STUB_VIEW_STATES=$'OPEN\t' MERGE_WAIT_SECONDS=0 run_script
+expect "merge timeout: exit 1" "$(rc_is 1)"
+expect "merge timeout: names PR, run and merger" "$(grep -q '::error::PR #12 was not merged within 0s of cask-ci run 44912585826.*cask-pr-merge.yml' <<<"$out" && echo 1 || echo 0)"
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures failure(s)"

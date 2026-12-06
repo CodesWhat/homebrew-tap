@@ -38,7 +38,7 @@ exec "$REAL_GIT" "$@"
 
 # Stub gh: records argv. `pr list` prints GH_PR_LIST (an existing PR number, or
 # nothing), `pr create` prints a PR URL, `workflow run cask-ci.yml` prints a run
-# URL, and `run watch` exits GH_WATCH_EXIT.
+# URL, `run watch` exits GH_WATCH_EXIT, and `pr view` reports the PR merged.
 GH_STUB = """#!/usr/bin/env bash
 echo "$*" >> "$GH_LOG"
 case "$1 $2" in
@@ -48,6 +48,7 @@ case "$1 $2" in
     [ "$3" = cask-ci.yml ] && echo "https://github.com/CodesWhat/homebrew-tap/actions/runs/5551212"
     exit 0 ;;
   "run watch") exit "${GH_WATCH_EXIT:-0}" ;;
+  "pr view") printf 'MERGED\\tabc1234\\n'; exit 0 ;;
 esac
 exit 0
 """
