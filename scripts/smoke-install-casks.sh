@@ -11,7 +11,8 @@
 # --verify --deep --strict`, `spctl --assess --type execute`,
 # CFBundleShortVersionString equals the cask version (anything after a comma
 # dropped), brew uninstall, and the app is gone. A failure on one cask is
-# reported and the rest still run. Nothing is ever launched.
+# reported and the rest still run. No app is launched except Dilated, whose
+# caveats require `dilated prepare-uninstall` before removal.
 #
 # SAFETY: this installs and removes real apps. It refuses to run unless CI=true
 # or SMOKE_INSTALL_OK=1, and it refuses any cask whose app already exists or
@@ -108,6 +109,15 @@ if [ -f "$brew_env" ]; then
   cp "$brew_env" "$audit_config/homebrew/brew.env"
 fi
 
+# Runs the step a cask's own caveats tell users to take before `brew uninstall`.
+# Dilated's uninstall preflight refuses removal without it. This opens the app
+# and quits it again, which is the documented path.
+prepare_uninstall() {
+  case "$1" in
+    dilated) "$2/Contents/MacOS/dilated" prepare-uninstall ;;
+  esac
+}
+
 # Sets `reason` and returns 1 on the first failure. It runs in the main shell,
 # not a command substitution, so `installed` reaches the EXIT trap and brew's
 # output streams to the log. Every step is chained explicitly, because this runs
@@ -141,6 +151,7 @@ smoke_one() {
   shipped="$(plutil -extract CFBundleShortVersionString raw -o - "$app_path/Contents/Info.plist")" ||
     { reason='could not read CFBundleShortVersionString'; return 1; }
   [ "$shipped" = "$version" ] || { reason="version mismatch: app is $shipped, cask is $version"; return 1; }
+  prepare_uninstall "$token" "$app_path" || { reason='prepare-uninstall failed'; return 1; }
   run_brew uninstall --cask "$tap_name/$token" || { reason='brew uninstall failed'; return 1; }
   installed=""
   [ ! -e "$app_path" ] || { reason="$app_path left behind after uninstall"; return 1; }

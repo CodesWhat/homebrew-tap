@@ -39,6 +39,10 @@ case "${1:-}" in
     stub_version="${STUB_VERSION:-}"
     case "$stub_version" in "$token"=*) shipped="${stub_version#*=}" ;; *) shipped="$(version_of "$token")" ;; esac
     printf '%s\n' "$shipped" > "$SMOKE_APPLICATIONS_DIR/$(app_of "$token")/Contents/Info.plist"
+    if [ "$token" = dilated ]; then
+      mkdir -p "$SMOKE_APPLICATIONS_DIR/Dilated.app/Contents/MacOS"
+      cp "$FIXTURE/bin/dilated-app" "$SMOKE_APPLICATIONS_DIR/Dilated.app/Contents/MacOS/dilated"
+    fi
     : > "$FIXTURE/installed/$token"
     ;;
   uninstall)
@@ -63,6 +67,11 @@ cat > "$fixture/bin/spctl" <<'SH'
 printf 'spctl %s\n' "$*" >> "$FIXTURE/calls"
 [ "$*" = "--assess --type execute ${!#}" ] || exit 1
 case "${!#}" in *"/${STUB_SPCTL_FAIL:-no-such-app}") exit 1 ;; esac
+SH
+cat > "$fixture/bin/dilated-app" <<'SH'
+#!/usr/bin/env bash
+printf 'dilated %s\n' "$*" >> "$FIXTURE/calls"
+[ -z "${STUB_PREPARE_FAIL:-}" ]
 SH
 cat > "$fixture/bin/plutil" <<'SH'
 #!/usr/bin/env bash
@@ -204,6 +213,23 @@ stub_env=(STUB_UNINSTALL_LEAVES=alpha)
 run_smoke alpha beta
 expect_rc 1 'left after uninstall'
 expect_out "FAILED alpha: $fixture/apps/Alpha.app left behind after uninstall"
+expect_out 'ok     beta'
+expect_clean
+
+# Dilated is prepared for removal, as its caveats require, before uninstall.
+printf 'cask "dilated" do\n  version "5.0.0"\n  app "Dilated.app"\nend\n' > "$fixture/repo/Casks/dilated.rb"
+reset
+run_smoke dilated
+expect_rc 0 'dilated prepared'
+[ "$(tail -2 "$fixture/calls")" = $'dilated prepare-uninstall\nuninstall codeswhat-ci/tap/dilated' ] ||
+  fail 'dilated was not prepared right before uninstall'
+
+# A failed preparation is reported, and the next cask still runs.
+reset
+stub_env=(STUB_PREPARE_FAIL=1)
+run_smoke dilated beta
+expect_rc 1 'dilated prepare failure'
+expect_out 'FAILED dilated: prepare-uninstall failed'
 expect_out 'ok     beta'
 expect_clean
 

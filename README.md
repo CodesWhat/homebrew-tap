@@ -308,8 +308,8 @@ here by another project's tooling is otherwise unexamined until a user hits it:
   but it refuses to run outside CI unless `SMOKE_INSTALL_OK=1` is set, because
   it installs and removes real apps.
 
-The drift and audit checks are plain scripts under [`scripts/`](scripts/) and can be run locally. The
-drift check needs an authenticated GitHub CLI (`gh auth login`, or `GH_TOKEN`
+The drift and audit checks are plain scripts under [`scripts/`](scripts/) and can
+be run locally. The drift check needs an authenticated GitHub CLI (`gh auth login`, or `GH_TOKEN`
 set) to read each project's releases; the audit needs Homebrew:
 
 ```bash
