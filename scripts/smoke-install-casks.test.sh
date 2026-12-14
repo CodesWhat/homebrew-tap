@@ -71,7 +71,12 @@ SH
 cat > "$fixture/bin/dilated-app" <<'SH'
 #!/usr/bin/env bash
 printf 'dilated %s\n' "$*" >> "$FIXTURE/calls"
+[ -z "${STUB_PREPARE_HANG:-}" ] || exec sleep 30
 [ -z "${STUB_PREPARE_FAIL:-}" ]
+SH
+cat > "$fixture/bin/xattr" <<'SH'
+#!/usr/bin/env bash
+printf 'xattr %s\n' "$*" >> "$FIXTURE/calls"
 SH
 cat > "$fixture/bin/plutil" <<'SH'
 #!/usr/bin/env bash
@@ -221,8 +226,19 @@ printf 'cask "dilated" do\n  version "5.0.0"\n  app "Dilated.app"\nend\n' > "$fi
 reset
 run_smoke dilated
 expect_rc 0 'dilated prepared'
-[ "$(tail -2 "$fixture/calls")" = $'dilated prepare-uninstall\nuninstall codeswhat-ci/tap/dilated' ] ||
-  fail 'dilated was not prepared right before uninstall'
+expected="spctl --assess --type execute $fixture/apps/Dilated.app
+xattr -dr com.apple.quarantine $fixture/apps/Dilated.app
+dilated prepare-uninstall
+uninstall codeswhat-ci/tap/dilated"
+[ "$(tail -4 "$fixture/calls")" = "$expected" ] ||
+  fail 'dilated was not assessed, then prepared, then uninstalled'
+
+# A preparation that hangs is cut off and reported.
+reset
+stub_env=(STUB_PREPARE_HANG=1 SMOKE_PREPARE_SECONDS=1)
+run_smoke dilated
+expect_rc 1 'dilated prepare hang'
+expect_out 'FAILED dilated: prepare-uninstall failed'
 
 # A failed preparation is reported, and the next cask still runs.
 reset

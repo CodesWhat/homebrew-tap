@@ -112,9 +112,18 @@ fi
 # Runs the step a cask's own caveats tell users to take before `brew uninstall`.
 # Dilated's uninstall preflight refuses removal without it. This opens the app
 # and quits it again, which is the documented path.
+#
+# A first launch waits on the "downloaded from the Internet" prompt, and nobody
+# is there to answer it on a runner. The app has already passed spctl by now, so
+# clearing its quarantine flag stands in for that click. The alarm turns any
+# other hang into a failure instead of eating the job's whole time limit.
 prepare_uninstall() {
   case "$1" in
-    dilated) "$2/Contents/MacOS/dilated" prepare-uninstall ;;
+    dilated)
+      xattr -dr com.apple.quarantine "$2" || return 1
+      perl -e 'alarm shift; exec @ARGV or die "exec: $!\n"' "${SMOKE_PREPARE_SECONDS:-120}" \
+        "$2/Contents/MacOS/dilated" prepare-uninstall
+      ;;
   esac
 }
 
