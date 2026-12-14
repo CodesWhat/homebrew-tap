@@ -26,7 +26,7 @@ if [ -z "$tag" ]; then
   exit 0
 fi
 version="${tag#v}"
-if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+if ! grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' <<<"$version"; then
   echo "::error::Latest release tag '$tag' does not match vX.Y.Z"
   exit 1
 fi
