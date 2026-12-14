@@ -87,5 +87,7 @@ jobs:
         run: bash scripts/open-cask-pr.test.sh
       - name: Test main ruleset apply script
         run: bash scripts/apply-main-ruleset.test.sh
+      - name: Test cask install smoke script
+        run: bash scripts/smoke-install-casks.test.sh
       - name: Audit the casks
         run: bash scripts/audit-casks.sh
