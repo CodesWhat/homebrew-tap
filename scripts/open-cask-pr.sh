@@ -28,7 +28,12 @@ branch="$1"
 title="$2"
 body="$3"
 
-pr="$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')"
+# --head matches a fork's branch by bare name, so a stranger's fork PR from a
+# branch with this name would be adopted. Take only a same-repository PR, and
+# raise the default limit of 30 so forks cannot push the real PR off the page.
+pr="$(gh pr list --head "$branch" --base main --state open --limit 1000 \
+  --json number,isCrossRepository \
+  --jq 'map(select(.isCrossRepository == false)) | .[0].number // empty')"
 if [ -z "$pr" ]; then
   url="$(gh pr create --base main --head "$branch" --title "$title" --body "$body")"
   pr="${url##*/}"

@@ -37,8 +37,9 @@ name: cask-pr-merge
 # ruleset is unchanged.
 #
 # Why the audit can be trusted: an eligible PR changes only Casks/<name>.rb, so
-# it cannot have changed .github/ or scripts/, and the cask-ci that passed ran
-# main's workflow and scripts. The decision logic is in
+# it cannot have changed .github/ or scripts/. A dispatched cask-ci run uses the
+# copy on the branch head, which for a cask-only branch equals main's copy at
+# the merge base, possibly older than current main. The decision logic is in
 # scripts/cask-pr-merge-decision.sh so it can be tested.
 
 on:
@@ -108,8 +109,12 @@ jobs:
           else
             RUN_ID="$WORKFLOW_RUN_ID"
           fi
-          prs="$(gh pr list --head "$HEAD_BRANCH" --state open \
-            --json number,headRefOid,baseRefName,isCrossRepository,isDraft)"
+          # --head matches a fork's branch by bare name, so keep only
+          # same-repository PRs, and raise the default limit of 30 so forks
+          # cannot push the real PR off the page.
+          prs="$(gh pr list --head "$HEAD_BRANCH" --state open --limit 1000 \
+            --json number,headRefOid,baseRefName,isCrossRepository,isDraft \
+            --jq 'map(select(.isCrossRepository == false))')"
           if [ "$(jq length <<<"$prs")" != 1 ]; then
             echo "::notice::Expected one open PR for $HEAD_BRANCH, found $(jq length <<<"$prs"). Nothing to merge."
             exit 0

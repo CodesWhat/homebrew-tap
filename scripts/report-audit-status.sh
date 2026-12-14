@@ -15,9 +15,11 @@
 # API and must be a completed, successful cask-ci run of this repository on
 # exactly the given sha, and its `audit every cask` job must itself have
 # succeeded (a skipped job leaves a run successful, hence that check). The
-# caller runs it only after the PR is found to be cask-only, so the cask-ci
-# that ran was main's definition. A run from a pull_request event already
-# counts on its own, so nothing is posted for it. The ruleset is untouched.
+# caller runs it only after the PR is found to be cask-only. A dispatched run
+# uses the cask-ci on the branch head, which for a cask-only branch is main's
+# copy at the merge base, possibly older than current main. A run from a
+# pull_request event already counts on its own, so nothing is posted for it.
+# The ruleset is untouched.
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
