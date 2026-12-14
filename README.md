@@ -292,7 +292,7 @@ auto-merge setting is needed.
 > applies to it exactly as it does to the rest. The careerrat cask is frozen at
 > 0.19.2 and deprecated because CareerRat moved to npm.
 
-Two checks in this repository verify the result, because a cask that is pushed
+Three checks in this repository verify the result, because a cask that is pushed
 here by another project's tooling is otherwise unexamined until a user hits it:
 
 - [`cask-ci.yml`](.github/workflows/cask-ci.yml) audits every cask on each pull
@@ -301,9 +301,15 @@ here by another project's tooling is otherwise unexamined until a user hits it:
 - [`cask-drift-sentinel.yml`](.github/workflows/cask-drift-sentinel.yml) runs
   daily and fails if any cask has fallen behind the latest release of the
   project that owns it, or if any download URL has stopped resolving.
+- [`cask-install-smoke.yml`](.github/workflows/cask-install-smoke.yml) runs
+  weekly on a macOS runner, installs every active cask for real, checks the
+  signature, Gatekeeper assessment and reported version, and uninstalls it. It
+  is not a required check. `scripts/smoke-install-casks.sh` is the same script,
+  but it refuses to run outside CI unless `SMOKE_INSTALL_OK=1` is set, because
+  it installs and removes real apps.
 
-Both are plain scripts under [`scripts/`](scripts/) and can be run locally. The
-drift check needs an authenticated GitHub CLI (`gh auth login`, or `GH_TOKEN`
+The drift and audit checks are plain scripts under [`scripts/`](scripts/) and can
+be run locally. The drift check needs an authenticated GitHub CLI (`gh auth login`, or `GH_TOKEN`
 set) to read each project's releases; the audit needs Homebrew:
 
 ```bash

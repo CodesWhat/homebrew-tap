@@ -1,0 +1,66 @@
+name: cask-install-smoke
+
+# Installs every active cask on a real Mac, checks the app, and uninstalls it.
+# `audit every cask` in cask-ci.yml reads the casks; this proves a user can
+# actually install one: the DMG downloads, the app lands in /Applications, it is
+# signed and passes Gatekeeper, it reports the version the cask claims, and
+# `brew uninstall` takes it back out.
+#
+# Deliberately not part of cask-ci.yml. It needs a macOS runner, which sits on
+# the org-wide macOS queue, and it downloads every release from the network, so
+# an upstream outage or a slow queue would turn the required check red for
+# changes that have nothing to do with it. It is not a required check. A cask
+# that fails here is a real install problem, so read the log rather than
+# re-running it.
+
+on:
+  schedule:
+    - cron: "23 5 * * 2"
+  workflow_dispatch: {}
+  # Only when the workflow or the script itself changes. Cask changes are
+  # covered by the weekly run, and each cask publisher already goes through
+  # cask-ci.yml.
+  pull_request:
+    paths:
+      - ".github/workflows/cask-install-smoke.yml"
+      - "scripts/smoke-install-casks.sh"
+
+permissions: {}
+
+concurrency:
+  group: cask-install-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: install every cask
+    # The casks need macOS 26 on Apple silicon, which macos-26 provides.
+    runs-on: macos-26
+    # Four small DMGs and their uninstall steps. The ceiling is a runaway guard
+    # because a wedged download burns macOS minutes at 10x until the 6-hour
+    # default fires.
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # `brew trust`, which the script runs, needs a current Homebrew.
+      - name: Update Homebrew
+        run: |
+          brew update --quiet
+          brew --version
+      - name: Install every active cask
+        # Scoped to this step: Homebrew reads this variable specifically, and
+        # only this step resolves GitHub release assets.
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Actions sets this already; the script refuses to touch real apps
+          # without it, so say so here.
+          CI: "true"
+        run: bash scripts/smoke-install-casks.sh
