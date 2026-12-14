@@ -262,12 +262,13 @@ release preserves the change. The careerrat cask is frozen and maintained by
 hand here.
 
 Portwing stopped publishing a cask in v1.6.0, which has no darwin builds, so
-its deprecated cask stays at 1.5.0. Sockguard's v3 release lines push the cask
-to a `sockguard-<version>` branch, but the 2.4.x line still pushes straight to
-main until its next patch removes the cask. Sockguard is removing the cask from
-both lines.
+its deprecated cask stays at 1.5.0. Sockguard has stopped publishing one too,
+so its deprecated cask stays at 2.4.9.
 
-For a product that still uses a `<product>-<version>` branch, a workflow here,
+`main` only takes changes through a squash-merged pull request with a passing
+`audit every cask` check. That applies to release automation as well as people.
+
+If a `portwing-<version>` or `sockguard-<version>` branch is pushed, a workflow here,
 [`cask-pr-open.yml`](.github/workflows/cask-pr-open.yml), opens the pull request
 when that branch changes nothing but the product's own cask, and leaves the
 branch alone otherwise, runs cask-ci on it, and once that passes dispatches
@@ -371,6 +372,7 @@ Use the issue tracker that owns the problem:
 | --- | --- |
 | Tap discovery, download, checksum, or Homebrew installation | [CodesWhat/homebrew-tap issues](https://github.com/CodesWhat/homebrew-tap/issues) |
 | CareerRat behavior or configuration | [CodesWhat/careerrat issues](https://github.com/CodesWhat/careerrat/issues) |
+| Dilated behavior or configuration | [CodesWhat/dilated issues](https://github.com/CodesWhat/dilated/issues) |
 | idlescreen behavior or configuration | [CodesWhat/idlescreen issues](https://github.com/CodesWhat/idlescreen/issues) |
 | Mouthtype behavior or configuration | [CodesWhat/mouthtype issues](https://github.com/CodesWhat/mouthtype/issues) |
 | Portwing behavior or configuration | [CodesWhat/portwing issues](https://github.com/CodesWhat/portwing/issues) |
