@@ -4,6 +4,16 @@
   "prConcurrentLimit": 1,
   "prHourlyLimit": 1,
   "dependencyDashboardApproval": true,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Lint tool versions and sha256 pins in lint.yml",
+      "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s+\\w+_VERSION: (?<currentValue>\\S+)\\s+\\w+_SHA256: (?<currentDigest>[a-f0-9]{64})"
+      ]
+    }
+  ],
   "vulnerabilityAlerts": {
     "dependencyDashboardApproval": false
   }
