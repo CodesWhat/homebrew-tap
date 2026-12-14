@@ -97,6 +97,7 @@ expect "fork plus same-repo PR: exit 0" "$(rc_is 0)"
 expect "fork plus same-repo PR: not created" "$(lacks 'pr create')"
 expect "fork plus same-repo PR: same-repo PR reused" "$(grep -q '^pr view 12 ' "$tmp/gh.log" && echo 1 || echo 0)"
 expect "pr list asks for a higher limit" "$(grep -q '^pr list .*--limit 1000' "$tmp/gh.log" && echo 1 || echo 0)"
+expect "pr list requests isCrossRepository" "$(grep -q '^pr list .*--json number,isCrossRepository' "$tmp/gh.log" && echo 1 || echo 0)"
 
 STUB_PR_JSON="$same_pr" STUB_DISPATCH_OUT="$url" STUB_WATCH_EXIT=0 run_script
 expect "existing PR: exit 0" "$(rc_is 0)"
