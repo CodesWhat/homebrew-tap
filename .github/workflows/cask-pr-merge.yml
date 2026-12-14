@@ -27,6 +27,15 @@ name: cask-pr-merge
 # inspected and what merges are the same commit. If the head moved, this exits
 # and the new head's own cask-ci run comes back here.
 #
+# Why a status is reported: GitHub does not count the job checks of a
+# workflow_dispatch run toward required checks, so a cask PR opened with
+# GITHUB_TOKEN would stay blocked by the base branch policy even though its
+# audit passed. Once the PR is found cask-only, scripts/report-audit-status.sh
+# re-reads the run and posts a commit status named `audit every cask` on the
+# audited sha, then the merge runs. The status can take a moment to register, so
+# the merge is retried a few times, and only for that policy refusal. The
+# ruleset is unchanged.
+#
 # Why the audit can be trusted: an eligible PR changes only Casks/<name>.rb, so
 # it cannot have changed .github/ or scripts/, and the cask-ci that passed ran
 # main's workflow and scripts. The decision logic is in
@@ -58,6 +67,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      statuses: write
     steps:
       - name: Harden the runner (audit all outbound calls)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -74,6 +84,7 @@ jobs:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           RUN_ID: ${{ inputs.run_id }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
@@ -94,6 +105,8 @@ jobs:
             fi
             HEAD_SHA="$(jq -r '.head_sha' <<<"$run")"
             HEAD_BRANCH="$(jq -r '.head_branch' <<<"$run")"
+          else
+            RUN_ID="$WORKFLOW_RUN_ID"
           fi
           prs="$(gh pr list --head "$HEAD_BRANCH" --state open \
             --json number,headRefOid,baseRefName,isCrossRepository,isDraft)"
@@ -122,10 +135,21 @@ jobs:
             echo "::notice::PR #$pr left for a human. ${decision#skip: }"
             exit 0
           fi
+          # The audit job of a dispatched run does not count toward the required
+          # check, so report it as a commit status first.
+          bash scripts/report-audit-status.sh "$RUN_ID" "$HEAD_SHA"
           # A dispatched run and a workflow_run can arrive for the same PR
           # seconds apart (a person's push starts cask-ci on its own). The
-          # loser of that race is not a failure.
-          if ! out="$(gh pr merge "$pr" --squash --match-head-commit "$HEAD_SHA" 2>&1)"; then
+          # loser of that race is not a failure. The status may not have
+          # registered yet, so retry only the base branch policy refusal.
+          attempt=1
+          until out="$(gh pr merge "$pr" --squash --match-head-commit "$HEAD_SHA" 2>&1)"; do
+            if grep -q "base branch policy prohibits the merge" <<<"$out" && [ "$attempt" -lt 6 ]; then
+              echo "::notice::Merge blocked by policy, waiting for the status (try $attempt of 6)."
+              attempt=$((attempt + 1))
+              sleep 5
+              continue
+            fi
             if grep -q "Merge already in progress" <<<"$out" ||
               [ "$(gh pr view "$pr" --json state --jq .state)" = MERGED ]; then
               echo "::notice::PR #$pr was merged by another cask-pr-merge run."
@@ -134,7 +158,7 @@ jobs:
             fi
             printf '%s\n' "$out" >&2
             exit 1
-          fi
+          done
           printf '%s\n' "$out"
           # delete_branch_on_merge does not fire for a merge made with
           # GITHUB_TOKEN, so the head branch is removed here. It never fails

@@ -27,8 +27,9 @@ on:
       - ".github/workflows/update-mouthtype-cask.yml"
   # A pull request opened with GITHUB_TOKEN does not start workflows, so
   # update-mouthtype-cask.yml and cask-pr-open.yml dispatch this workflow
-  # on the branch. The check
-  # run lands on the branch head commit, which satisfies the required check.
+  # on the branch. GitHub does not count the job checks of a dispatched run
+  # toward required checks, so cask-pr-merge.yml reports the verified result as
+  # a commit status (scripts/report-audit-status.sh) before it merges.
   workflow_dispatch: {}
 
 permissions: {}
@@ -83,6 +84,8 @@ jobs:
         run: bash scripts/cask-pr-merge-decision.test.sh
       - name: Test merged-branch cleanup
         run: bash scripts/delete-merged-branch.test.sh
+      - name: Test audit status reporting
+        run: bash scripts/report-audit-status.test.sh
       - name: Test cask PR opener
         run: bash scripts/open-cask-pr.test.sh
       - name: Test main ruleset apply script

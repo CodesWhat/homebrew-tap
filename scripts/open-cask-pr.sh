@@ -5,7 +5,8 @@
 # Env: GH_TOKEN, and GH_REPO (owner/name) when not run inside a checkout.
 #
 # This never merges itself. A PR opened with GITHUB_TOKEN does not start workflows,
-# but a dispatch does, and its check run lands on the branch head commit.
+# but a dispatch does. The dispatched run's job check does not count toward the
+# required check, so cask-pr-merge.yml reports its result as a commit status.
 # GitHub also does not fire workflow_run for runs started with GITHUB_TOKEN, so
 # cask-pr-merge.yml would never see that cask-ci run finish. Instead this waits
 # for the dispatched run to pass, then dispatches cask-pr-merge.yml on main with
