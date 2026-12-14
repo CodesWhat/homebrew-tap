@@ -274,7 +274,10 @@ when that branch changes nothing but the product's own cask, and leaves the
 branch alone otherwise, runs cask-ci on it, and once that passes dispatches
 [`cask-pr-merge.yml`](.github/workflows/cask-pr-merge.yml), which merges a
 cask-only pull request after re-checking that the `audit every cask` run passed
-on its exact head commit. It then deletes the merged branch with
+on its exact head commit. GitHub doesn't count a dispatched run's job toward the
+required check, so it also posts that result as an `audit every cask` commit
+status ([`scripts/report-audit-status.sh`](scripts/report-audit-status.sh)) just
+before merging. It then deletes the merged branch with
 [`scripts/delete-merged-branch.sh`](scripts/delete-merged-branch.sh). No GitHub
 auto-merge setting is needed.
 
