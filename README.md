@@ -184,8 +184,8 @@ Homebrew itself must be installed and available on `PATH`. See the official
 [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) for supported host
 requirements.
 
-idlescreen is a universal macOS application for Apple silicon and Intel. It
-requires macOS 26 Tahoe or later and is not available on Linux.
+idlescreen is a macOS application for Apple silicon only. There is no Intel
+build. It requires macOS 26 Tahoe or later and is not available on Linux.
 
 Mouthtype is a macOS application for Apple silicon only. There is no Intel
 build. It requires macOS 26 Tahoe or later and is not available on Linux.
@@ -314,6 +314,10 @@ bash scripts/audit-casks.sh --online
 `--online` also takes `--skip-deprecated`, which leaves out casks whose
 `deprecate!` date has arrived; the daily sentinel uses it so a frozen cask
 can't fail the URL check.
+
+[`lint.yml`](.github/workflows/lint.yml) runs actionlint, shellcheck and zizmor
+over the workflows and scripts on every pull request. `bash scripts/lint.sh`
+runs the same three locally.
 
 <hr>
 

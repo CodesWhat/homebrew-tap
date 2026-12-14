@@ -103,7 +103,7 @@ for cask in Casks/*.rb; do
   fi
 
   allow_pre=0
-  if printf '%s\n' "$allowlist" | grep -Fxq -- "$token"; then
+  if grep -Fxq -- "$token" <<<"$allowlist"; then
     allow_pre=1
   fi
 
@@ -141,7 +141,7 @@ for cask in Casks/*.rb; do
   # Only a leading v is stripped, so a project that started tagging
   # "release-1.2.3" would report as permanent drift against a correctly pinned
   # cask. Name that as the tagging change it is, rather than blaming the cask.
-  if ! printf '%s' "$tag" | grep -Eq "$tag_re"; then
+  if ! grep -Eq "$tag_re" <<<"$tag"; then
     printf 'ERROR  %-12s %s latest tag %s is not %s; this check cannot compare it\n' \
       "$token" "$repo" "$tag" "$tag_desc"
     status=1

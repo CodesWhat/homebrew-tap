@@ -86,8 +86,8 @@ run_case() {
   [ "$rc" -eq "$want" ] || ok=0
   for needle in "$@"; do
     case "$needle" in
-      '!'*) ! printf '%s\n' "$out" | grep -Fq -- "${needle#!}" || ok=0 ;;
-      *) printf '%s\n' "$out" | grep -Fq -- "$needle" || ok=0 ;;
+      '!'*) ! grep -Fq -- "${needle#!}" <<<"$out" || ok=0 ;;
+      *) grep -Fq -- "$needle" <<<"$out" || ok=0 ;;
     esac
   done
   if [ "$ok" -eq 1 ]; then
