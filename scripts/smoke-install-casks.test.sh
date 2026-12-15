@@ -78,6 +78,14 @@ cat > "$fixture/bin/xattr" <<'SH'
 #!/usr/bin/env bash
 printf 'xattr %s\n' "$*" >> "$FIXTURE/calls"
 SH
+cat > "$fixture/bin/pmset" <<'SH'
+#!/usr/bin/env bash
+printf ' SleepDisabled\t\t0\n'
+SH
+cat > "$fixture/bin/defaults" <<'SH'
+#!/usr/bin/env bash
+printf '{\n    SleepDisabled = 0;\n}\n'
+SH
 cat > "$fixture/bin/plutil" <<'SH'
 #!/usr/bin/env bash
 [ "$1 $2 $3 $4 $5" = "-extract CFBundleShortVersionString raw -o -" ]
@@ -232,6 +240,13 @@ dilated prepare-uninstall
 uninstall codeswhat-ci/tap/dilated"
 [ "$(tail -4 "$fixture/calls")" = "$expected" ] ||
   fail 'dilated was not assessed, then prepared, then uninstalled'
+
+# The sleep-state diagnostic is logged after a successful preparation.
+reset
+run_smoke dilated
+expect_rc 0 'dilated sleep diagnostic'
+expect_out 'sleep state before uninstall:'
+grep -q 'SleepDisabled' <<<"$out" || fail 'sleep diagnostic missing pmset line'
 
 # A preparation that hangs is cut off and reported.
 reset
