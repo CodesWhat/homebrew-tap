@@ -121,8 +121,24 @@ prepare_uninstall() {
   case "$1" in
     dilated)
       xattr -dr com.apple.quarantine "$2" || return 1
+      local prepare_status=0 plist
       perl -e 'alarm shift; exec @ARGV or die "exec: $!\n"' "${SMOKE_PREPARE_SECONDS:-120}" \
-        "$2/Contents/MacOS/dilated" prepare-uninstall
+        "$2/Contents/MacOS/dilated" prepare-uninstall || prepare_status=$?
+      # package-check needs both the effective and the stored SleepDisabled
+      # explicitly false. Run 49564974567 failed on it with the same image that
+      # passed 49191169890, so log both. Read-only; never changes the result.
+      if [ "$prepare_status" -eq 0 ]; then
+        printf 'sleep state before uninstall:\n'
+        { pmset -g | grep -i SleepDisabled; } 2>&1 || echo 'pmset: SleepDisabled not listed'
+        defaults read /Library/Preferences/com.apple.PowerManagement SystemPowerSettings 2>&1 ||
+          echo 'stored SystemPowerSettings: absent'
+        for plist in /Library/Preferences/com.apple.PowerManagement.*.plist; do
+          [ -e "$plist" ] || continue
+          printf '%s:\n' "$plist"
+          defaults read "${plist%.plist}" SystemPowerSettings 2>&1 || echo '  SystemPowerSettings: absent'
+        done
+      fi
+      return "$prepare_status"
       ;;
   esac
 }
