@@ -35,5 +35,8 @@ cask "careerrat" do
   caveats <<~EOS
     CareerRat 0.19.2 is the last Mac app release. New versions ship on npm:
       npm install -g careerrat
+
+    A normal uninstall keeps your job tracker, candidate profile and artifacts.
+    Adding --zap removes those records and your preferences.
   EOS
 end
