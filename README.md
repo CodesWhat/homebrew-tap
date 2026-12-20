@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="https://brew.sh/"><img src="https://img.shields.io/badge/Homebrew-tap-FBB040?logo=homebrew&logoColor=000000" alt="Homebrew tap"></a>
-  <img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux-informational?logo=linux&logoColor=white" alt="macOS and Linux">
+  <img src="https://img.shields.io/badge/platform-macOS-informational" alt="macOS">
   <a href="https://github.com/CodesWhat/homebrew-tap/commits/main"><img src="https://img.shields.io/github/last-commit/CodesWhat/homebrew-tap?style=flat" alt="Last commit"></a>
   <a href="https://github.com/CodesWhat/homebrew-tap/issues"><img src="https://img.shields.io/github/issues/CodesWhat/homebrew-tap?style=flat" alt="Issues"></a>
   <a href="https://qlty.sh/gh/CodesWhat/projects/homebrew-tap"><img src="https://qlty.sh/gh/CodesWhat/projects/homebrew-tap/maintainability.svg" alt="Maintainability"></a>
@@ -29,6 +29,7 @@
 - [📦 Available Casks](#available-casks)
 - [🔄 Upgrade and Uninstall](#upgrade-and-uninstall)
 - [🧾 Brewfile Usage](#brewfile-usage)
+- [Legacy casks](#legacy-casks)
 - [🖥️ Platform Support](#platform-support)
 - [🔐 Release Integrity](#release-integrity)
 - [⚙️ How Releases Reach This Tap](#how-releases-reach-this-tap)
@@ -39,16 +40,11 @@
 
 <h2 align="center" id="quick-start">🚀 Quick Start</h2>
 
-Install a product directly from the tap. Homebrew adds the tap automatically, so a
-separate `brew tap` command is not required. Using the fully qualified cask name
-also trusts only that cask rather than every current and future item in the tap.
+On Apple silicon Macs running macOS 26 Tahoe or later, run the command for
+the app you want. Homebrew adds the tap automatically and trusts only the
+named cask.
 
 ```bash
-# CareerRat now ships on npm
-npm install -g careerrat
-# Legacy Mac app, deprecated, last release 0.19.2
-brew install --cask codeswhat/tap/careerrat
-
 # Dilated
 brew install --cask codeswhat/tap/dilated
 
@@ -57,12 +53,17 @@ brew install --cask codeswhat/tap/idlescreen
 
 # Mouthtype
 brew install --cask codeswhat/tap/mouthtype
-
-# Portwing and Sockguard are Linux Docker server tools. Run them from their
-# Docker images. The casks are deprecated, last releases 1.5.0 and 2.4.9
-brew install --cask codeswhat/tap/portwing
-brew install --cask codeswhat/tap/sockguard
 ```
+
+Install CareerRat with npm:
+
+```bash
+npm install -g careerrat
+```
+
+For Docker, follow the [Portwing guide](https://github.com/CodesWhat/portwing/blob/main/docs/content/docs/current/getting-started.mdx)
+or the [Sockguard guide](https://github.com/CodesWhat/sockguard/blob/main/docs/content/docs/getting-started.mdx).
+See [legacy casks](#legacy-casks) for the last Homebrew versions of these products.
 
 If you prefer a review-first flow, add the tap, inspect the cask as plain text,
 then trust only the cask you intend to install:
@@ -87,8 +88,8 @@ You can also review every published definition directly in
 | [Dilated](https://github.com/CodesWhat/dilated) | Menu bar keep-awake app for macOS 26 on Apple silicon, with triggers, agent holds and closed-lid mode | [Website](https://dilated.app/) | Available now |
 | [idlescreen](https://github.com/CodesWhat/idlescreen) | Metal-rendered ASCII art screen saver and companion Studio for macOS | [README](https://github.com/CodesWhat/idlescreen#readme) | Available now |
 | [Mouthtype](https://github.com/CodesWhat/mouthtype) | Local voice dictation with on-device cleanup | [Getting started](https://mouthtype.app/start/) | Available now |
-| [Portwing](https://github.com/CodesWhat/portwing) | Security-first remote Docker agent for Drydock and standalone API clients | [Installation guide](https://github.com/CodesWhat/portwing/blob/main/docs/content/docs/installation.mdx) | Deprecated, use Docker |
-| [Sockguard](https://github.com/CodesWhat/sockguard) | Default-deny Docker socket proxy with granular request filtering and audit logging | [Getting started](https://getsockguard.com/docs/getting-started) | Deprecated, use Docker |
+| [Portwing](https://github.com/CodesWhat/portwing) | Security-first remote Docker agent for Drydock and standalone API clients | [Installation guide](https://github.com/CodesWhat/portwing/blob/main/docs/content/docs/current/getting-started.mdx) | Deprecated, use Docker |
+| [Sockguard](https://github.com/CodesWhat/sockguard) | Default-deny Docker socket proxy with granular request filtering and audit logging | [Getting started](https://github.com/CodesWhat/sockguard/blob/main/docs/content/docs/getting-started.mdx) | Deprecated, use Docker |
 
 This repository distributes official prebuilt release archives. Project source,
 configuration, documentation, changelogs, and issue tracking remain in each
@@ -98,39 +99,50 @@ product's own repository.
 
 <h2 align="center" id="upgrade-and-uninstall">🔄 Upgrade and Uninstall</h2>
 
-Refresh Homebrew metadata and upgrade an installed product:
+Refresh Homebrew metadata before upgrading:
 
 ```bash
 brew update
-brew upgrade --cask careerrat
+```
+
+Turn off closed-lid mode in Dilated before preparing the update. Within ten
+minutes of preparation, finish the upgrade and reopen Dilated to restore
+unexpired timers.
+
+```bash
+dilated prepare-update
 brew upgrade --cask dilated
+```
+
+For idlescreen or Mouthtype, run the matching command:
+
+```bash
 brew upgrade --cask idlescreen
 brew upgrade --cask mouthtype
-brew upgrade --cask portwing
-brew upgrade --cask sockguard
 ```
 
 See what is currently installed:
 
 ```bash
 brew list --cask
-brew info --cask codeswhat/tap/careerrat
 brew info --cask codeswhat/tap/dilated
 brew info --cask codeswhat/tap/idlescreen
 brew info --cask codeswhat/tap/mouthtype
-brew info --cask codeswhat/tap/portwing
-brew info --cask codeswhat/tap/sockguard
 ```
 
-Uninstall a product:
+To remove Dilated, turn off closed-lid mode first. Run the uninstall command
+within ten minutes of preparation. Your preferences stay on the Mac.
 
 ```bash
-brew uninstall --cask careerrat
+dilated prepare-uninstall
 brew uninstall --cask dilated
+```
+
+To remove idlescreen or Mouthtype, run the matching command:
+
+```bash
 brew uninstall --cask idlescreen
 brew uninstall --cask mouthtype
-brew uninstall --cask portwing
-brew uninstall --cask sockguard
 ```
 
 Remove the tap after uninstalling its casks:
@@ -152,12 +164,9 @@ Use a `Brewfile` to make CodesWhat software installation reproducible:
 ```ruby
 tap "codeswhat/tap"
 
-cask "codeswhat/tap/careerrat", trusted: true
 cask "codeswhat/tap/dilated", trusted: true
 cask "codeswhat/tap/idlescreen", trusted: true
 cask "codeswhat/tap/mouthtype", trusted: true
-cask "codeswhat/tap/portwing", trusted: true
-cask "codeswhat/tap/sockguard", trusted: true
 ```
 
 Apply it with:
@@ -168,11 +177,72 @@ brew bundle install
 
 <hr>
 
+## Legacy casks
+
+These deprecated casks are frozen at CareerRat 0.19.2, Portwing 1.5.0 and
+Sockguard 2.4.9. Use them only to reproduce an older setup. For current
+versions, see [Quick Start](#quick-start).
+
+### CareerRat
+
+```bash
+brew info --cask codeswhat/tap/careerrat
+brew install --cask codeswhat/tap/careerrat
+```
+
+### Portwing
+
+```bash
+brew info --cask codeswhat/tap/portwing
+brew install --cask codeswhat/tap/portwing
+```
+
+### Sockguard
+
+```bash
+brew info --cask codeswhat/tap/sockguard
+brew install --cask codeswhat/tap/sockguard
+```
+
+### Managing legacy casks
+
+For an existing installation, `brew upgrade` can only bring an older version
+up to the frozen release. Run the command for the cask you want to update:
+
+```bash
+brew upgrade --cask careerrat
+brew upgrade --cask portwing
+brew upgrade --cask sockguard
+```
+
+To remove a legacy cask, run the matching command:
+
+```bash
+brew uninstall --cask careerrat
+brew uninstall --cask portwing
+brew uninstall --cask sockguard
+```
+
+For a legacy Brewfile, add only the lines you need:
+
+```ruby
+cask "codeswhat/tap/careerrat", trusted: true
+cask "codeswhat/tap/portwing", trusted: true
+cask "codeswhat/tap/sockguard", trusted: true
+```
+
+<hr>
+
 <h2 align="center" id="platform-support">🖥️ Platform Support</h2>
 
-The generated command-line casks (Portwing and Sockguard) select the matching
-official release archive for the host. Both are deprecated in favor of their
-Docker images:
+Dilated, idlescreen and Mouthtype require macOS 26 Tahoe or later on Apple
+silicon. Dilated’s closed-lid mode is experimental.
+
+The last CareerRat Mac app (0.19.2) requires macOS 13 Ventura or later on
+Apple silicon. Newer versions ship on npm (`npm install -g careerrat`).
+
+Only the frozen Portwing and Sockguard casks have Linux builds. Both select
+the matching archive for the host:
 
 | Operating system | Architectures |
 | --- | --- |
@@ -183,21 +253,6 @@ Homebrew itself must be installed and available on `PATH`. See the official
 [Homebrew installation guide](https://docs.brew.sh/Installation) and
 [Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux) for supported host
 requirements.
-
-idlescreen is a macOS application for Apple silicon only. There is no Intel
-build. It requires macOS 26 Tahoe or later and is not available on Linux.
-
-Mouthtype is a macOS application for Apple silicon only. There is no Intel
-build. It requires macOS 26 Tahoe or later and is not available on Linux.
-
-CareerRat is a macOS application for Apple silicon only. There is no Intel
-build. It requires macOS 13 Ventura or later and is not available on Linux.
-CareerRat 0.19.2 is its last Mac release; newer versions ship only on npm
-(`npm install -g careerrat`), and the cask is deprecated.
-
-Dilated is a macOS application for Apple silicon only and requires macOS 26
-Tahoe or later. Closed-lid mode is experimental, and the cask's caveats list the
-hardware checks that have not been verified on hardware yet.
 
 <hr>
 
@@ -227,7 +282,7 @@ lives with the project:
 
 - [CareerRat release process](https://github.com/CodesWhat/careerrat/blob/main/docs/RELEASE.md)
 - [Mouthtype security policy](https://github.com/CodesWhat/mouthtype/blob/main/SECURITY.md)
-- [Portwing release verification](https://github.com/CodesWhat/portwing/blob/main/docs/content/docs/verification.mdx)
+- [Portwing release verification](https://github.com/CodesWhat/portwing/blob/main/docs/content/docs/current/verification.mdx)
 - [Sockguard documentation](https://getsockguard.com/docs)
 - [idlescreen building and release verification](https://github.com/CodesWhat/idlescreen/blob/main/docs/BUILDING.md)
 
@@ -302,8 +357,8 @@ here by another project's tooling is otherwise unexamined until a user hits it:
   request and each push to `main`, so a malformed cask is caught in seconds
   rather than in a bug report.
 - [`cask-drift-sentinel.yml`](.github/workflows/cask-drift-sentinel.yml) runs
-  daily and fails if any cask has fallen behind the latest release of the
-  project that owns it, or if any download URL has stopped resolving.
+  daily. It skips each cask from its deprecation date onward. For the rest,
+  it checks for newer releases and broken download URLs.
 - [`cask-install-smoke.yml`](.github/workflows/cask-install-smoke.yml) runs
   weekly on a macOS runner, installs every active cask for real, checks the
   signature, Gatekeeper assessment and reported version, and uninstalls it. It
