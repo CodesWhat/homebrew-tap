@@ -422,12 +422,13 @@ brew tap-info codeswhat/tap
 ls "$(brew --repository codeswhat/tap)/Casks"
 ```
 
-For Dilated and idlescreen, check that the product’s release workflow has
-finished. For Mouthtype, the [tap updater](https://github.com/CodesWhat/homebrew-tap/actions/workflows/update-mouthtype-cask.yml)
-checks for releases every six hours and opens a pull request.
+For a new release, look for the app and version in the
+[tap’s merged pull requests](https://github.com/CodesWhat/homebrew-tap/pulls?q=is%3Apr+is%3Amerged).
+Once the cask update has merged, run `brew update` and retry.
 
-Once the [cask update merges](https://github.com/CodesWhat/homebrew-tap/pulls?q=is%3Apr+is%3Amerged),
-run `brew update` and retry.
+If Mouthtype’s update is missing, check the
+[tap updater runs](https://github.com/CodesWhat/homebrew-tap/actions/workflows/update-mouthtype-cask.yml).
+The updater checks every six hours and opens a pull request for a new release.
 
 ### The command is not on `PATH`
 
