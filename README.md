@@ -90,7 +90,7 @@ You can also review every published definition directly in
 
 | Product | What it does | Documentation | Availability |
 | --- | --- | --- | --- |
-| [CareerRat](https://github.com/CodesWhat/careerrat) | Local, offline-first job-search workspace | [Documentation](https://careerrat.com/docs) | Deprecated, use npm |
+| [CareerRat](https://github.com/CodesWhat/careerrat) | Local, offline-first job-search workspace | [Documentation](https://careerrat.com/docs) | Deprecated. 0.19.2 is the last Mac app. Current releases ship on npm. |
 | [Dilated](https://github.com/CodesWhat/dilated) | Menu bar keep-awake app for macOS 26 on Apple silicon, with triggers, agent holds and closed-lid mode | [Website](https://dilated.app/) | Available now |
 | [idlescreen](https://github.com/CodesWhat/idlescreen) | Metal-rendered ASCII art screen saver and companion Studio for macOS | [README](https://github.com/CodesWhat/idlescreen#readme) | Available now |
 | [Mouthtype](https://github.com/CodesWhat/mouthtype) | Local voice dictation with on-device cleanup | [Getting started](https://mouthtype.app/start/) | Available now |
@@ -306,6 +306,7 @@ Project-specific signing, provenance, SBOM, and runtime-security documentation
 lives with the project:
 
 - [CareerRat release process](https://github.com/CodesWhat/careerrat/blob/main/docs/RELEASE.md)
+- [Dilated release verification](https://github.com/CodesWhat/dilated/blob/main/docs/RELEASING.md#7-homebrew-and-github)
 - [Mouthtype security policy](https://github.com/CodesWhat/mouthtype/blob/main/SECURITY.md)
 - [Portwing release verification](https://github.com/CodesWhat/portwing/blob/main/docs/content/docs/current/verification.mdx)
 - [Sockguard documentation](https://getsockguard.com/docs)
@@ -421,8 +422,13 @@ brew tap-info codeswhat/tap
 ls "$(brew --repository codeswhat/tap)/Casks"
 ```
 
-If a stable release was published moments ago, wait for its release workflow to
-finish before retrying.
+For a new release, look for the app and version in the
+[tap’s merged pull requests](https://github.com/CodesWhat/homebrew-tap/pulls?q=is%3Apr+is%3Amerged).
+Once the cask update has merged, run `brew update` and retry.
+
+If Mouthtype’s update is missing, check the
+[tap updater runs](https://github.com/CodesWhat/homebrew-tap/actions/workflows/update-mouthtype-cask.yml).
+The updater checks every six hours and opens a pull request for a new release.
 
 ### The command is not on `PATH`
 
