@@ -48,7 +48,7 @@ named cask.
 # Dilated
 brew install --cask codeswhat/tap/dilated
 
-# idlescreen
+# IdleScreen (macOS 26 supported, macOS 27 untested)
 brew install --cask codeswhat/tap/idlescreen
 
 # Mouthtype
@@ -57,6 +57,9 @@ brew install --cask codeswhat/tap/mouthtype
 
 After installing idlescreen, open IdleScreen once. Enable it in System Settings
 → Wallpaper → Screen Saver.
+
+On first launch, Mouthtype downloads its speech model. Grant Microphone and
+Accessibility access when prompted.
 
 Install CareerRat with npm:
 
@@ -246,7 +249,8 @@ cask "codeswhat/tap/sockguard", trusted: true
 <h2 align="center" id="platform-support">🖥️ Platform Support</h2>
 
 Dilated, idlescreen and Mouthtype require macOS 26 Tahoe or later on Apple
-silicon. Dilated’s closed-lid mode is experimental.
+silicon. IdleScreen supports macOS 26 and hasn’t been tested on macOS 27.
+Dilated’s closed-lid mode is experimental.
 
 The last CareerRat Mac app (0.19.2) requires macOS 13 Ventura or later on
 Apple silicon. Newer versions ship on npm (`npm install -g careerrat`).
