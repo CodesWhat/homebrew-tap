@@ -164,15 +164,20 @@ Remove the tap after uninstalling its casks:
 brew untap codeswhat/tap
 ```
 
-Homebrew manages the executable, but it does not remove configuration, policy,
-credential, log, or service files that you created outside Homebrew's prefix.
-Consult the product's uninstall documentation before removing operational data.
+Homebrew removes the app bundle or command-line binary. A normal Mouthtype
+uninstall keeps your dictation history and drafts. Adding `--zap` removes
+both along with the app’s other stored data.
+
+Configuration, policies, credentials, logs and service files you created
+outside Homebrew’s prefix can remain. Check the product’s uninstall guide
+before deleting them.
 
 <hr>
 
 <h2 align="center" id="brewfile-usage">🧾 Brewfile Usage</h2>
 
-Use a `Brewfile` to make CodesWhat software installation reproducible:
+Use this `Brewfile` to install the same set of apps on another Mac.
+It doesn’t pin versions, so a later install can pick up newer releases.
 
 ```ruby
 tap "codeswhat/tap"
@@ -425,7 +430,8 @@ brew doctor
 
 ### A checksum does not match
 
-Do not force the installation. Refresh the tap and retry once:
+Do not force the installation. Run `brew update`, then retry your original
+fully qualified install command once. For example, if IdleScreen failed:
 
 ```bash
 brew update
