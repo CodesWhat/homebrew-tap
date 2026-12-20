@@ -117,9 +117,9 @@ Check whether Homebrew has an update for Dilated before quitting the app:
 brew upgrade --dry-run --cask dilated
 ```
 
-If Homebrew lists an upgrade, turn off closed-lid mode in Dilated. Run both
-commands below, then reopen Dilated within ten minutes of preparation to
-restore unexpired timers.
+If Homebrew lists an upgrade, turn off closed-lid mode before preparing
+Dilated. Within ten minutes of preparation, run the upgrade and reopen
+Dilated to restore eligible timers with their original deadlines.
 
 ```bash
 dilated prepare-update
@@ -143,8 +143,9 @@ brew info --cask codeswhat/tap/idlescreen
 brew info --cask codeswhat/tap/mouthtype
 ```
 
-To remove Dilated, turn off closed-lid mode first. Run the uninstall command
-within ten minutes of preparation. Your preferences stay on the Mac.
+To remove Dilated, turn off closed-lid mode before preparing it. Run the
+uninstall command within ten minutes of preparation. Your preferences stay
+on the Mac.
 
 ```bash
 dilated prepare-uninstall
@@ -240,6 +241,11 @@ brew uninstall --cask careerrat
 brew uninstall --cask portwing
 brew uninstall --cask sockguard
 ```
+
+A normal CareerRat uninstall keeps your job tracker, candidate profile and
+artifacts in `~/Library/Application Support/CareerRat`. Adding `--zap`
+removes that folder and your preferences. Back up any records you want to
+keep first.
 
 For a legacy Brewfile, add only the lines you need:
 
