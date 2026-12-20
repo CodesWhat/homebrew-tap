@@ -467,9 +467,25 @@ A version means Homebrew has an installation record for Dilated. If no
 version appears, check whether you installed the app outside Homebrew.
 
 If `command -v dilated` prints a path, your shell can find the command.
-If it prints nothing, check that Dilated.app is still installed and that
-Homebrew’s `bin` directory is on `PATH`. For a direct download, follow
+If it prints nothing, check whether the app contains the executable.
+Adjust the path if you installed the app outside `/Applications`.
+
+```bash
+if test -x /Applications/Dilated.app/Contents/MacOS/dilated; then
+  echo "Bundled command found"
+else
+  echo "Bundled command missing or not executable"
+fi
+```
+
+If the command exists, use its full path in place of `dilated` for the
+preparation step. Check that Homebrew’s `bin` directory is on `PATH`.
+For a direct download, follow
 [Dilated’s command line setup](https://github.com/CodesWhat/dilated/blob/main/docs/INSTALLATION.md#command-line-tool).
+
+If the bundled command is missing or won’t run, stop before upgrading or
+removing the cask. [Report the installation problem](https://github.com/CodesWhat/homebrew-tap/issues)
+with the version Homebrew listed and the app’s location.
 
 ### A checksum does not match
 
