@@ -40,8 +40,8 @@
 
 <h2 align="center" id="quick-start">🚀 Quick Start</h2>
 
-All three casks require Apple silicon and macOS 26 Tahoe or later.
-IdleScreen supports macOS 26 and hasn’t been tested on macOS 27.
+Dilated, IdleScreen and Mouthtype require Apple silicon. The minimum OS is
+macOS 26 Tahoe. IdleScreen has been tested on macOS 26 only.
 Run the command for the app you want. Homebrew adds the tap automatically
 and trusts only the named cask.
 
@@ -118,6 +118,9 @@ Check whether Homebrew has an update for Dilated before quitting the app:
 brew upgrade --dry-run --cask dilated
 ```
 
+Homebrew can skip self-updating casks like Dilated during bulk upgrades.
+When you name the cask, neither the dry run nor the upgrade needs `--greedy`.
+
 If Homebrew lists an upgrade, turn off closed-lid mode before preparing
 Dilated. Within ten minutes of preparation, run the upgrade and reopen
 Dilated to restore eligible timers with their original deadlines.
@@ -184,7 +187,7 @@ before deleting them.
 
 Use this `Brewfile` to install the same set of apps on another Mac.
 It doesn’t pin versions, so a later install can pick up newer releases.
-IdleScreen supports macOS 26 and hasn’t been tested on macOS 27.
+IdleScreen has been tested on macOS 26 only.
 
 ```ruby
 tap "codeswhat/tap"
@@ -265,8 +268,8 @@ cask "codeswhat/tap/sockguard", trusted: true
 
 <h2 align="center" id="platform-support">🖥️ Platform Support</h2>
 
-Dilated, idlescreen and Mouthtype require macOS 26 Tahoe or later on Apple
-silicon. IdleScreen supports macOS 26 and hasn’t been tested on macOS 27.
+Dilated, IdleScreen and Mouthtype require Apple silicon. The minimum OS is
+macOS 26 Tahoe. IdleScreen has been tested on macOS 26 only.
 Dilated’s closed-lid mode is experimental.
 
 The last CareerRat Mac app (0.19.2) requires macOS 13 Ventura or later on
