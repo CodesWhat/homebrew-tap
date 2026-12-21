@@ -39,14 +39,21 @@ macOS 26 Tahoe. IdleScreen has been tested on macOS 26 only.
 Run the command for the app you want. Homebrew adds the tap automatically
 and trusts only the named cask.
 
+Dilated
+
 ```bash
-# Dilated
 brew install --cask codeswhat/tap/dilated
+```
 
-# IdleScreen
+IdleScreen
+
+```bash
 brew install --cask codeswhat/tap/idlescreen
+```
 
-# Mouthtype
+Mouthtype
+
+```bash
 brew install --cask codeswhat/tap/mouthtype
 ```
 
@@ -85,12 +92,9 @@ You can also review every published definition directly in
 
 | Product | What it does | Documentation | Availability |
 | --- | --- | --- | --- |
-| [CareerRat](https://github.com/CodesWhat/careerrat) | Local, offline-first job-search workspace | [Documentation](https://careerrat.com/docs) | Deprecated. 0.19.2 is the last Mac app. Current releases ship on npm. |
 | [Dilated](https://github.com/CodesWhat/dilated) | Menu bar keep-awake app for macOS 26 on Apple silicon, with triggers, agent holds and closed-lid mode | [Website](https://dilated.app/) | Available now |
 | [idlescreen](https://github.com/CodesWhat/idlescreen) | Metal-rendered ASCII art screen saver and companion Studio for macOS | [README](https://github.com/CodesWhat/idlescreen#readme) | Available now |
 | [Mouthtype](https://github.com/CodesWhat/mouthtype) | Local voice dictation with on-device cleanup | [Getting started](https://mouthtype.app/start/) | Available now |
-| [Portwing](https://github.com/CodesWhat/portwing) | Security-first remote Docker agent for Drydock and standalone API clients | [Installation guide](https://github.com/CodesWhat/portwing/blob/main/docs/content/docs/current/getting-started.mdx) | Deprecated, use Docker |
-| [Sockguard](https://github.com/CodesWhat/sockguard) | Default-deny Docker socket proxy with granular request filtering and audit logging | [Getting started](https://github.com/CodesWhat/sockguard/blob/main/docs/content/docs/getting-started.mdx) | Deprecated, use Docker |
 
 This repository distributes official prebuilt release archives. Project source,
 configuration, documentation, changelogs, and issue tracking remain in each
@@ -204,6 +208,12 @@ brew bundle install
 These deprecated casks are frozen at CareerRat 0.19.2, Portwing 1.5.0 and
 Sockguard 2.4.9. Use them only to reproduce an older setup. For current
 versions, see [Quick start](#quick-start).
+
+| Product | What it does | Documentation | Availability |
+| --- | --- | --- | --- |
+| [CareerRat](https://github.com/CodesWhat/careerrat) | Local, offline-first job-search workspace | [Documentation](https://careerrat.com/docs) | Deprecated. 0.19.2 is the last Mac app. Current releases ship on npm. |
+| [Portwing](https://github.com/CodesWhat/portwing) | Security-first remote Docker agent for Drydock and standalone API clients | [Installation guide](https://github.com/CodesWhat/portwing/blob/main/docs/content/docs/current/getting-started.mdx) | Deprecated, use Docker |
+| [Sockguard](https://github.com/CodesWhat/sockguard) | Default-deny Docker socket proxy with granular request filtering and audit logging | [Getting started](https://github.com/CodesWhat/sockguard/blob/main/docs/content/docs/getting-started.mdx) | Deprecated, use Docker |
 
 ### CareerRat
 
@@ -501,8 +511,14 @@ include credentials or private configuration.
 ### macOS blocks an app or executable
 
 Install through this tap rather than running an archive copied from another
-machine. Then consult the product's installation guide for its current signing
-and notarization status. Do not disable Gatekeeper globally.
+machine. Check the current installation instructions for
+[Dilated](https://github.com/CodesWhat/dilated#quick-start),
+[IdleScreen](https://github.com/CodesWhat/idlescreen#quick-start) or
+[Mouthtype](https://github.com/CodesWhat/mouthtype#quick-start).
+Do not disable Gatekeeper globally.
+
+If you installed through this tap, follow the [reporting guidance](#contributing-and-support)
+and include the exact alert text, app version and macOS version.
 
 <hr>
 
