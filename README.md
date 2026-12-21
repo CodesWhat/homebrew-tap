@@ -1,15 +1,8 @@
 <div align="center">
 
-<a href="https://github.com/CodesWhat">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CodesWhat/.github/main/profile/dark_mode.svg">
-    <img src="https://raw.githubusercontent.com/CodesWhat/.github/main/profile/light_mode.svg" alt="CodesWhat?" width="640">
-  </picture>
-</a>
+<h1>Homebrew tap</h1>
 
-<h1>Homebrew Tap</h1>
-
-**Official Homebrew distribution for CodesWhat software.**
+Install Dilated, IdleScreen and Mouthtype on your Mac with Homebrew.
 
 </div>
 
@@ -23,25 +16,26 @@
 
 <hr>
 
-<h2 align="center">📑 Contents</h2>
+<h2 align="center">Contents</h2>
 
-- [🚀 Quick Start](#quick-start)
-- [📦 Available Casks](#available-casks)
-- [🔄 Upgrade and Uninstall](#upgrade-and-uninstall)
-- [🧾 Brewfile Usage](#brewfile-usage)
+- [Quick start](#quick-start)
+- [Available casks](#available-casks)
+- [Upgrade and uninstall](#upgrade-and-uninstall)
+- [Brewfile usage](#brewfile-usage)
 - [Legacy casks](#legacy-casks)
-- [🖥️ Platform Support](#platform-support)
-- [🔐 Release Integrity](#release-integrity)
-- [⚙️ How Releases Reach This Tap](#how-releases-reach-this-tap)
-- [🩺 Troubleshooting](#troubleshooting)
-- [🤝 Contributing and Support](#contributing-and-support)
+- [Platform support](#platform-support)
+- [Release integrity](#release-integrity)
+- [How releases reach this tap](#how-releases-reach-this-tap)
+- [Troubleshooting](#troubleshooting)
+- [Contributing and support](#contributing-and-support)
 
 <hr>
 
-<h2 align="center" id="quick-start">🚀 Quick Start</h2>
+<h2 align="center" id="quick-start">Quick start</h2>
 
 Dilated, IdleScreen and Mouthtype require Apple silicon. The minimum OS is
 macOS 26 Tahoe. IdleScreen has been tested on macOS 26 only.
+
 Run the command for the app you want. Homebrew adds the tap automatically
 and trusts only the named cask.
 
@@ -87,7 +81,7 @@ You can also review every published definition directly in
 
 <hr>
 
-<h2 align="center" id="available-casks">📦 Available Casks</h2>
+<h2 align="center" id="available-casks">Available casks</h2>
 
 | Product | What it does | Documentation | Availability |
 | --- | --- | --- | --- |
@@ -104,7 +98,7 @@ product's own repository.
 
 <hr>
 
-<h2 align="center" id="upgrade-and-uninstall">🔄 Upgrade and Uninstall</h2>
+<h2 align="center" id="upgrade-and-uninstall">Upgrade and uninstall</h2>
 
 Refresh Homebrew metadata before upgrading:
 
@@ -183,7 +177,7 @@ before deleting them.
 
 <hr>
 
-<h2 align="center" id="brewfile-usage">🧾 Brewfile Usage</h2>
+<h2 align="center" id="brewfile-usage">Brewfile usage</h2>
 
 Use this `Brewfile` to install the same set of apps on another Mac.
 It doesn’t pin versions, so a later install can pick up newer releases.
@@ -209,7 +203,7 @@ brew bundle install
 
 These deprecated casks are frozen at CareerRat 0.19.2, Portwing 1.5.0 and
 Sockguard 2.4.9. Use them only to reproduce an older setup. For current
-versions, see [Quick Start](#quick-start).
+versions, see [Quick start](#quick-start).
 
 ### CareerRat
 
@@ -266,7 +260,7 @@ cask "codeswhat/tap/sockguard", trusted: true
 
 <hr>
 
-<h2 align="center" id="platform-support">🖥️ Platform Support</h2>
+<h2 align="center" id="platform-support">Platform support</h2>
 
 Dilated, IdleScreen and Mouthtype require Apple silicon. The minimum OS is
 macOS 26 Tahoe. IdleScreen has been tested on macOS 26 only.
@@ -290,7 +284,7 @@ requirements.
 
 <hr>
 
-<h2 align="center" id="release-integrity">🔐 Release Integrity</h2>
+<h2 align="center" id="release-integrity">Release integrity</h2>
 
 Each cask:
 
@@ -328,7 +322,7 @@ lives with the project:
 
 <hr>
 
-<h2 align="center" id="how-releases-reach-this-tap">⚙️ How Releases Reach This Tap</h2>
+<h2 align="center" id="how-releases-reach-this-tap">How releases reach this tap</h2>
 
 Each active cask in [`Casks/`](Casks/) follows the product’s stable releases:
 
@@ -422,7 +416,7 @@ runs the same three locally.
 
 <hr>
 
-<h2 align="center" id="troubleshooting">🩺 Troubleshooting</h2>
+<h2 align="center" id="troubleshooting">Troubleshooting</h2>
 
 ### Homebrew cannot find a cask
 
@@ -512,7 +506,7 @@ and notarization status. Do not disable Gatekeeper globally.
 
 <hr>
 
-<h2 align="center" id="contributing-and-support">🤝 Contributing and Support</h2>
+<h2 align="center" id="contributing-and-support">Contributing and support</h2>
 
 Use the issue tracker that owns the problem:
 
