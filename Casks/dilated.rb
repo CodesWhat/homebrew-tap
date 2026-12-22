@@ -1,6 +1,6 @@
 cask "dilated" do
-  version "2.3.1"
-  sha256 "51e5b2dae8edf7ba0328aa68f6aedee66f7f402d22fb79d7593d6816d8ddc2a6"
+  version "2.3.2"
+  sha256 "84b9a706dccc0bc005b796bf91df28fe07a6961508152aea51592df9a3432e33"
 
   url "https://github.com/CodesWhat/dilated/releases/download/v#{version}/Dilated-#{version}-macos-arm64.dmg"
   name "Dilated"
