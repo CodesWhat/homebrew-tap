@@ -18,6 +18,7 @@ default = true
 
 [[plugin]]
 name = "actionlint"
+version = "1.7.12"
 
 [[plugin]]
 name = "markdownlint"

@@ -51,7 +51,9 @@ jobs:
     # while the asset it points at has been renamed or deleted, and this pass
     # is slow and network-dependent enough that it should not be able to mask
     # the fast check above.
-    runs-on: macos-latest
+    # Use the Intel pool to avoid ARM runner shortages. The audit checks both
+    # architectures with --arch=all.
+    runs-on: macos-26-intel
     # Observed runtime is around 2m30s. Generous because this pass downloads
     # from every url stanza and a slow upstream is not a failure, but bounded
     # because a wedged download here burns macOS minutes at 10x until the
