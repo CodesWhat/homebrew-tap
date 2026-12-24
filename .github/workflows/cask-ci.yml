@@ -84,6 +84,8 @@ jobs:
         run: bash scripts/cask-pr-merge-decision.test.sh
       - name: Test merged-branch cleanup
         run: bash scripts/delete-merged-branch.test.sh
+      - name: Test main check dispatch
+        run: bash scripts/dispatch-main-checks.test.sh
       - name: Test audit status reporting
         run: bash scripts/report-audit-status.test.sh
       - name: Test cask PR opener

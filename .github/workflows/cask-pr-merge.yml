@@ -41,6 +41,13 @@ name: cask-pr-merge
 # copy on the branch head, which for a cask-only branch equals main's copy at
 # the merge base, possibly older than current main. The decision logic is in
 # scripts/cask-pr-merge-decision.sh so it can be tested.
+#
+# Why a second job: GitHub does not start push workflows for a merge made with
+# GITHUB_TOKEN, so nothing would run on the new main commit. When this run's own
+# merge succeeded, the second job runs scripts/dispatch-main-checks.sh to start
+# cask-ci, lint, security-scorecard and cask-install-smoke on main. A run that
+# lost the race leaves that to the winner, and a person's merge fires push
+# events by itself. It is a separate job so only it gets actions: write.
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main's definition, never checks out PR code
@@ -69,6 +76,8 @@ jobs:
       contents: write
       pull-requests: write
       statuses: write
+    outputs:
+      merged: ${{ steps.merge.outputs.merged }}
     steps:
       - name: Harden the runner (audit all outbound calls)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -79,6 +88,7 @@ jobs:
           ref: main
           persist-credentials: false
       - name: Merge the PR if it is cask-only
+        id: merge
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -165,7 +175,32 @@ jobs:
             exit 1
           done
           printf '%s\n' "$out"
+          echo "merged=true" >>"$GITHUB_OUTPUT"
           # delete_branch_on_merge does not fire for a merge made with
           # GITHUB_TOKEN, so the head branch is removed here. It never fails
           # the job: the merge already happened.
           bash scripts/delete-merged-branch.sh "$pr" "$HEAD_BRANCH"
+
+  checks:
+    name: run main's checks after the merge
+    needs: merge
+    if: needs.merge.outputs.merged == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Harden the runner (audit all outbound calls)
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Dispatch the checks on main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/dispatch-main-checks.sh

@@ -388,7 +388,10 @@ required check, so it also posts that result as an `audit every cask` commit
 status ([`scripts/report-audit-status.sh`](scripts/report-audit-status.sh)) just
 before merging. It then deletes the merged branch with
 [`scripts/delete-merged-branch.sh`](scripts/delete-merged-branch.sh). No GitHub
-auto-merge setting is needed.
+auto-merge setting is needed. A merge made this way doesn't start push
+workflows, so it then dispatches cask-ci, lint, security-scorecard and the
+install smoke test on `main` with
+[`scripts/dispatch-main-checks.sh`](scripts/dispatch-main-checks.sh).
 
 Three checks in this repository verify the result, because a cask that is pushed
 here by another project's tooling is otherwise unexamined until a user hits it:
@@ -400,11 +403,12 @@ here by another project's tooling is otherwise unexamined until a user hits it:
   daily. It skips each cask from its deprecation date onward. For the rest,
   it checks for newer releases and broken download URLs.
 - [`cask-install-smoke.yml`](.github/workflows/cask-install-smoke.yml) runs
-  weekly, on manual dispatch and on pull requests that change the smoke
-  workflow or its script. It installs each active cask on macOS, checks the
-  signature, Gatekeeper assessment and reported version, and uninstalls it. It
-  is not a required check. `scripts/smoke-install-casks.sh` is the same script,
-  but it refuses to run outside CI unless `SMOKE_INSTALL_OK=1` is set, because
+  weekly, after each automated cask merge, on manual dispatch and on pull
+  requests that change the smoke workflow or its script. It installs each active
+  cask on macOS, checks the signature, Gatekeeper assessment and reported
+  version, and uninstalls it. It is not a required check.
+  `scripts/smoke-install-casks.sh` is the same script, but it refuses to run
+  outside CI unless `SMOKE_INSTALL_OK=1` is set, because
   it installs and removes real apps.
 
 The drift and audit checks are plain scripts under [`scripts/`](scripts/) and can
@@ -421,8 +425,9 @@ bash scripts/audit-casks.sh --online
 can't fail the URL check.
 
 [`lint.yml`](.github/workflows/lint.yml) runs actionlint, shellcheck and zizmor
-over the workflows and scripts on every pull request. `bash scripts/lint.sh`
-runs the same three locally.
+over the workflows and scripts on every pull request and push to `main`, and
+it's dispatched after an automated cask merge. `bash scripts/lint.sh` runs the
+same three locally.
 
 <hr>
 
