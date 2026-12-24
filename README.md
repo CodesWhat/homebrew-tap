@@ -147,7 +147,8 @@ brew info --cask codeswhat/tap/mouthtype
 
 To remove Dilated, turn off closed-lid mode before preparing it. Run the
 uninstall command within ten minutes of preparation. Your preferences stay
-on the Mac.
+on the Mac. If you set up closed-lid mode, its sudo rule stays too. Add `--zap`
+to the uninstall command to remove the rule.
 
 ```bash
 dilated prepare-uninstall
@@ -274,7 +275,6 @@ cask "codeswhat/tap/sockguard", trusted: true
 
 Dilated, IdleScreen and Mouthtype require Apple silicon. The minimum OS is
 macOS 26 Tahoe. IdleScreen has been tested on macOS 26 only.
-Dilated’s closed-lid mode is experimental.
 
 The last CareerRat Mac app (0.19.2) requires macOS 13 Ventura or later on
 Apple silicon. Newer versions ship on npm (`npm install -g careerrat`).
@@ -388,23 +388,28 @@ required check, so it also posts that result as an `audit every cask` commit
 status ([`scripts/report-audit-status.sh`](scripts/report-audit-status.sh)) just
 before merging. It then deletes the merged branch with
 [`scripts/delete-merged-branch.sh`](scripts/delete-merged-branch.sh). No GitHub
-auto-merge setting is needed.
+auto-merge setting is needed. A merge made this way doesn't start push
+workflows, so it then dispatches cask-ci, lint, security-scorecard and the
+install smoke test on `main` with
+[`scripts/dispatch-main-checks.sh`](scripts/dispatch-main-checks.sh).
 
 Three checks in this repository verify the result, because a cask that is pushed
 here by another project's tooling is otherwise unexamined until a user hits it:
 
 - [`cask-ci.yml`](.github/workflows/cask-ci.yml) audits every cask on each pull
-  request and each push to `main`, so a malformed cask is caught in seconds
+  request, after each automated cask merge and on pushes to `main` that change
+  casks, scripts or the cask workflows. A malformed cask is caught in seconds
   rather than in a bug report.
 - [`cask-drift-sentinel.yml`](.github/workflows/cask-drift-sentinel.yml) runs
   daily. It skips each cask from its deprecation date onward. For the rest,
   it checks for newer releases and broken download URLs.
 - [`cask-install-smoke.yml`](.github/workflows/cask-install-smoke.yml) runs
-  weekly, on manual dispatch and on pull requests that change the smoke
-  workflow or its script. It installs each active cask on macOS, checks the
-  signature, Gatekeeper assessment and reported version, and uninstalls it. It
-  is not a required check. `scripts/smoke-install-casks.sh` is the same script,
-  but it refuses to run outside CI unless `SMOKE_INSTALL_OK=1` is set, because
+  weekly, after each automated cask merge, on manual dispatch and on pull
+  requests that change the smoke workflow or its script. It installs each active
+  cask on macOS, checks the signature, Gatekeeper assessment and reported
+  version, and uninstalls it. It is not a required check.
+  `scripts/smoke-install-casks.sh` is the same script, but it refuses to run
+  outside CI unless `SMOKE_INSTALL_OK=1` is set, because
   it installs and removes real apps.
 
 The drift and audit checks are plain scripts under [`scripts/`](scripts/) and can
@@ -421,8 +426,9 @@ bash scripts/audit-casks.sh --online
 can't fail the URL check.
 
 [`lint.yml`](.github/workflows/lint.yml) runs actionlint, shellcheck and zizmor
-over the workflows and scripts on every pull request. `bash scripts/lint.sh`
-runs the same three locally.
+over the workflows and scripts on every pull request and push to `main`, and
+it's dispatched after an automated cask merge. `bash scripts/lint.sh` runs the
+same three locally.
 
 <hr>
 

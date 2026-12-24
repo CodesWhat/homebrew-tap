@@ -17,9 +17,9 @@ on:
   schedule:
     - cron: "23 5 * * 2"
   workflow_dispatch: {}
-  # Only when the workflow or the script itself changes. Cask changes are
-  # covered by the weekly run, and each cask publisher already goes through
-  # cask-ci.yml.
+  # Only when the workflow or the script itself changes. Each cask publisher
+  # already goes through cask-ci.yml, and cask-pr-merge.yml dispatches this
+  # workflow on main after it merges a cask PR. The weekly run covers the rest.
   pull_request:
     paths:
       - ".github/workflows/cask-install-smoke.yml"
