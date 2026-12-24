@@ -147,7 +147,8 @@ brew info --cask codeswhat/tap/mouthtype
 
 To remove Dilated, turn off closed-lid mode before preparing it. Run the
 uninstall command within ten minutes of preparation. Your preferences stay
-on the Mac.
+on the Mac. If you set up closed-lid mode, its sudo rule stays too. Add `--zap`
+to the uninstall command to remove the rule.
 
 ```bash
 dilated prepare-uninstall
@@ -274,7 +275,6 @@ cask "codeswhat/tap/sockguard", trusted: true
 
 Dilated, IdleScreen and Mouthtype require Apple silicon. The minimum OS is
 macOS 26 Tahoe. IdleScreen has been tested on macOS 26 only.
-Dilated’s closed-lid mode is experimental.
 
 The last CareerRat Mac app (0.19.2) requires macOS 13 Ventura or later on
 Apple silicon. Newer versions ship on npm (`npm install -g careerrat`).
@@ -397,7 +397,8 @@ Three checks in this repository verify the result, because a cask that is pushed
 here by another project's tooling is otherwise unexamined until a user hits it:
 
 - [`cask-ci.yml`](.github/workflows/cask-ci.yml) audits every cask on each pull
-  request and each push to `main`, so a malformed cask is caught in seconds
+  request, after each automated cask merge and on pushes to `main` that change
+  casks, scripts or the cask workflows. A malformed cask is caught in seconds
   rather than in a bug report.
 - [`cask-drift-sentinel.yml`](.github/workflows/cask-drift-sentinel.yml) runs
   daily. It skips each cask from its deprecation date onward. For the rest,
