@@ -57,8 +57,9 @@ Mouthtype
 brew install --cask codeswhat/tap/mouthtype
 ```
 
-After installing idlescreen, open IdleScreen once. Enable it in System Settings
-→ Wallpaper → Screen Saver.
+After installing idlescreen, open IdleScreen and choose **Finish Mac Setup**.
+Click **Register IdleScreen**, then follow the next step to pick it as your
+screen saver in System Settings.
 
 On first launch, Mouthtype downloads its speech model. Grant Microphone and
 Accessibility access when prompted.
@@ -155,6 +156,11 @@ dilated prepare-uninstall
 brew uninstall --cask dilated
 ```
 
+If you installed IdleScreen’s Claude or Codex hooks, remove them before you
+uninstall the app. Open **Settings → Agent Overlays** in IdleScreen and choose
+**Uninstall hooks** for each one. Homebrew doesn’t remove them, so they’d keep
+pointing at the deleted app.
+
 To remove idlescreen or Mouthtype, run the matching command:
 
 ```bash
@@ -170,7 +176,9 @@ brew untap codeswhat/tap
 
 Homebrew removes the app bundle or command-line binary. A normal Mouthtype
 uninstall keeps your dictation history and drafts. Adding `--zap` removes
-both along with the app’s other stored data.
+both along with the app’s settings and caches. Downloaded speech and cleanup
+models stay on the Mac either way, some of them in Hugging Face folders that
+other apps can share.
 
 A normal IdleScreen uninstall keeps your settings and saved state. Adding
 `--zap` removes them along with IdleScreen’s application support files,
