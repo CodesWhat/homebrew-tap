@@ -15,7 +15,7 @@ cat >"$tmp/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >>"$STUB_LOG"
 if [ "$STUB_FAIL" = all ] || [[ " $STUB_FAIL " == *" $3 "* ]]; then
-  echo "gh: Forbidden (HTTP 403) for $3" >&2
+  printf 'gh: Forbidden (HTTP 403)\nfor %s\n' "$3" >&2
   exit 1
 fi
 STUB

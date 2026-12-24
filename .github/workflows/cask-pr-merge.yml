@@ -46,8 +46,9 @@ name: cask-pr-merge
 # GITHUB_TOKEN, so nothing would run on the new main commit. When this run's own
 # merge succeeded, the second job runs scripts/dispatch-main-checks.sh to start
 # cask-ci, lint, security-scorecard and cask-install-smoke on main. A run that
-# lost the race leaves that to the winner, and a person's merge fires push
-# events by itself. It is a separate job so only it gets actions: write.
+# lost the race leaves that to the winner. A person's merge starts the push
+# workflows by itself, but not cask-install-smoke, which has no push trigger.
+# It is a separate job so only it gets actions: write.
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers] runs main's definition, never checks out PR code
@@ -175,7 +176,11 @@ jobs:
             exit 1
           done
           printf '%s\n' "$out"
-          echo "merged=true" >>"$GITHUB_OUTPUT"
+          # gh also exits 0 when somebody else merged the PR first. Whoever
+          # merged it starts the checks, so this run does not.
+          if ! grep -q "was already merged" <<<"$out"; then
+            echo "merged=true" >>"$GITHUB_OUTPUT"
+          fi
           # delete_branch_on_merge does not fire for a merge made with
           # GITHUB_TOKEN, so the head branch is removed here. It never fails
           # the job: the merge already happened.
