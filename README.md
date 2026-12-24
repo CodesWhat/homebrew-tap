@@ -177,8 +177,7 @@ brew untap codeswhat/tap
 Homebrew removes the app bundle or command-line binary. A normal Mouthtype
 uninstall keeps your dictation history and drafts. Adding `--zap` removes
 both along with the app’s settings and caches. Downloaded speech and cleanup
-models stay on the Mac either way, some of them in Hugging Face folders that
-other apps can share.
+models stay on the Mac either way, because other apps can share those folders.
 
 A normal IdleScreen uninstall keeps your settings and saved state. Adding
 `--zap` removes them along with IdleScreen’s application support files,
