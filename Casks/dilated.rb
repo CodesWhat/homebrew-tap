@@ -1,6 +1,6 @@
 cask "dilated" do
-  version "2.4.0"
-  sha256 "91bcd7b2e2bc25fffd1332541f0aab03a420eb709967a7247068c204c533f00b"
+  version "2.4.1"
+  sha256 "1f174812d9758763af57d7ef74882e2d48ce20f507e09eb7d507d4187a898dbb"
 
   url "https://github.com/CodesWhat/dilated/releases/download/v#{version}/Dilated-#{version}-macos-arm64.dmg"
   name "Dilated"
@@ -32,6 +32,8 @@ cask "dilated" do
 
     Before removing Dilated, turn off closed-lid mode and run dilated prepare-uninstall.
     Within ten minutes of preparation, run brew uninstall --cask dilated.
-    Normal uninstall preserves preferences.
+    Normal uninstall preserves preferences and the closed-lid sudo rule.
+    To remove the rule too, run dilated prepare-uninstall --remove-lid-permission,
+    or uninstall with brew uninstall --zap --cask dilated.
   EOS
 end
