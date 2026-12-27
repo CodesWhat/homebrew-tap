@@ -148,8 +148,9 @@ brew info --cask codeswhat/tap/mouthtype
 
 To remove Dilated, turn off closed-lid mode before preparing it. Run the
 uninstall command within ten minutes of preparation. Your preferences stay
-on the Mac. If you set up closed-lid mode, its sudo rule stays too. Add `--zap`
-to the uninstall command to remove the rule.
+on the Mac. If you set up closed-lid mode, its sudo rule stays too. To remove
+the rule, add `--remove-lid-permission` to the prepare command, which asks for
+an administrator password, or add `--zap` to the uninstall command.
 
 ```bash
 dilated prepare-uninstall
