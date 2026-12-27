@@ -47,6 +47,7 @@ case "${1:-}" in
     ;;
   uninstall)
     printf 'uninstall %s\n' "${!#}" >> "$FIXTURE/calls"
+    printf '%s\n' "$*" >> "$FIXTURE/uninstall-args"
     token="${!#}"
     token="${token##*/}"
     [ "${STUB_UNINSTALL_LEAVES:-}" != "$token" ] || { rm -f "$FIXTURE/installed/$token"; exit 0; }
@@ -72,6 +73,10 @@ cat > "$fixture/bin/dilated-app" <<'SH'
 #!/usr/bin/env bash
 printf 'dilated %s\n' "$*" >> "$FIXTURE/calls"
 [ -z "${STUB_PREPARE_HANG:-}" ] || exec sleep 30
+if [ -n "${STUB_PREPARE_FAIL_ONCE:-}" ]; then
+  [ "$(grep -Fcx 'dilated prepare-uninstall' "$FIXTURE/calls")" -gt 1 ]
+  exit
+fi
 [ -z "${STUB_PREPARE_FAIL:-}" ]
 SH
 cat > "$fixture/bin/xattr" <<'SH'
@@ -102,7 +107,7 @@ export CI=true
 out="" rc=0 stub_env=()
 fail() { printf 'FAIL  %s\n%s\n' "$1" "$out" >&2; exit 1; }
 reset() {
-  rm -rf "${fixture:?}/apps" "${fixture:?}/installed" "$fixture/calls"
+  rm -rf "${fixture:?}/apps" "${fixture:?}/installed" "$fixture/calls" "$fixture/uninstall-args"
   mkdir -p "$fixture/apps" "$fixture/installed"
   stub_env=()
 }
@@ -115,6 +120,11 @@ expect_out() { grep -Fqx -- "$1" <<<"$out" || fail "missing output line: $1"; }
 expect_no_calls() { [ ! -e "$fixture/calls" ] || fail "$1: expected no brew calls"; }
 expect_calls() { grep -Fqx -- "$1" "$fixture/calls" || fail "missing call: $1"; }
 expect_no_call() { ! grep -Fqx -- "$1" "$fixture/calls" 2>/dev/null || fail "unexpected call: $1"; }
+expect_prepares() {
+  local n
+  n="$(grep -Fcx 'dilated prepare-uninstall' "$fixture/calls")" || true
+  [ "$n" -eq "$1" ] || fail "expected $1 prepare-uninstall calls, got $n"
+}
 expect_clean() {
   [ ! -e "$fixture/brew/Library/Taps/codeswhat-ci/homebrew-tap" ] || fail 'tap link left behind'
 }
@@ -240,6 +250,7 @@ dilated prepare-uninstall
 uninstall codeswhat-ci/tap/dilated"
 [ "$(tail -4 "$fixture/calls")" = "$expected" ] ||
   fail 'dilated was not assessed, then prepared, then uninstalled'
+expect_prepares 1
 
 # The sleep-state diagnostic is logged after a successful preparation.
 reset
@@ -250,18 +261,37 @@ grep -q 'SleepDisabled' <<<"$out" || fail 'sleep diagnostic missing pmset line'
 
 # A preparation that hangs is cut off and reported.
 reset
-stub_env=(STUB_PREPARE_HANG=1 SMOKE_PREPARE_SECONDS=1)
+stub_env=(STUB_PREPARE_HANG=1 SMOKE_PREPARE_SECONDS=1 SMOKE_RETRY_SECONDS=0)
 run_smoke dilated
 expect_rc 1 'dilated prepare hang'
-expect_out 'FAILED dilated: prepare-uninstall failed'
+expect_out 'FAILED dilated: prepare-uninstall failed twice'
 
 # A failed preparation is reported, and the next cask still runs.
 reset
-stub_env=(STUB_PREPARE_FAIL=1)
+stub_env=(STUB_PREPARE_FAIL=1 SMOKE_RETRY_SECONDS=0)
 run_smoke dilated beta
 expect_rc 1 'dilated prepare failure'
-expect_out 'FAILED dilated: prepare-uninstall failed'
+expect_out 'FAILED dilated: prepare-uninstall failed twice'
 expect_out 'ok     beta'
+expect_prepares 2
+expect_clean
+
+# A preparation that only passes on the second try still fails the cask, and
+# cleanup can then remove the app.
+reset
+stub_env=(STUB_PREPARE_FAIL_ONCE=1 SMOKE_RETRY_SECONDS=0)
+run_smoke dilated beta
+expect_rc 1 'dilated prepare passes on retry'
+expect_out 'FAILED dilated: prepare-uninstall failed, then passed on a second try'
+expect_out 'ok     beta'
+expect_prepares 2
+expected="dilated prepare-uninstall
+uninstall codeswhat-ci/tap/dilated"
+[ "$(grep -A1 -Fx 'dilated prepare-uninstall' "$fixture/calls" | tail -2)" = "$expected" ] ||
+  fail 'cleanup did not follow the second preparation'
+grep -Fqx 'uninstall --cask --force codeswhat-ci/tap/dilated' "$fixture/uninstall-args" ||
+  fail 'cleanup was not a forced uninstall'
+[ ! -e "$fixture/apps/Dilated.app" ] || fail 'dilated left behind'
 expect_clean
 
 printf 'Smoke install refusal, skip, failure and cleanup checks passed.\n'

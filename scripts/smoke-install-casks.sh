@@ -176,7 +176,18 @@ smoke_one() {
   shipped="$(plutil -extract CFBundleShortVersionString raw -o - "$app_path/Contents/Info.plist")" ||
     { reason='could not read CFBundleShortVersionString'; return 1; }
   [ "$shipped" = "$version" ] || { reason="version mismatch: app is $shipped, cask is $version"; return 1; }
-  prepare_uninstall "$token" "$app_path" || { reason='prepare-uninstall failed'; return 1; }
+  # Dilated can refuse right after its first launch (run 51899893409). Users hit
+  # that too, so the cask fails even if the second try passes. The retry shows
+  # whether the refusal was temporary and lets cleanup remove the app.
+  if ! prepare_uninstall "$token" "$app_path"; then
+    sleep "${SMOKE_RETRY_SECONDS:-10}"
+    if prepare_uninstall "$token" "$app_path"; then
+      reason='prepare-uninstall failed, then passed on a second try'
+    else
+      reason='prepare-uninstall failed twice'
+    fi
+    return 1
+  fi
   run_brew uninstall --cask "$tap_name/$token" || { reason='brew uninstall failed'; return 1; }
   installed=""
   [ ! -e "$app_path" ] || { reason="$app_path left behind after uninstall"; return 1; }
