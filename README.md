@@ -414,7 +414,7 @@ here by another project's tooling is otherwise unexamined until a user hits it:
   daily. It skips each cask from its deprecation date onward. For the rest,
   it checks for newer releases and broken download URLs.
 - [`cask-install-smoke.yml`](.github/workflows/cask-install-smoke.yml) runs
-  weekly, after each automated cask merge, on manual dispatch and on pull
+  daily, after each automated cask merge, on manual dispatch and on pull
   requests that change the smoke workflow or its script. It installs each active
   cask on macOS, checks the signature, Gatekeeper assessment and reported
   version, and uninstalls it. It is not a required check.

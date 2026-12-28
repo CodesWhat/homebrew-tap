@@ -5,7 +5,7 @@
 #
 # GitHub does not start push workflows for merges made with the Actions
 # GITHUB_TOKEN, so after cask-pr-merge merges, nothing would run on the new main
-# commit, and the new app version would not be install-tested until the weekly
+# commit, and the new app version would not be install-tested until the daily
 # smoke run. GITHUB_TOKEN may start workflow_dispatch runs. Every workflow is
 # tried even if an earlier one fails, and the exit status is 1 if any did.
 set -uo pipefail
