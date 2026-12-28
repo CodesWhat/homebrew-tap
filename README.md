@@ -180,6 +180,7 @@ Homebrew removes the app bundle or command-line binary. A normal Mouthtype
 uninstall keeps your dictation history and drafts. Adding `--zap` removes
 both along with the app’s settings and caches. Downloaded speech and cleanup
 models stay on the Mac either way, because other apps can share those folders.
+To delete them, follow [Mouthtype’s model removal steps](https://docs.mouthtype.app/privacy-and-data/#removing-downloaded-models).
 
 A normal IdleScreen uninstall keeps your settings and saved state. Adding
 `--zap` removes them along with IdleScreen’s application support files,
