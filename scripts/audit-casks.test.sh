@@ -171,4 +171,30 @@ if [ "$rc" -ne 1 ]; then
   exit 1
 fi
 
+# Another audit links its own checkout between the check and the link. This one
+# must stop, leave that link alone and put nothing in the other checkout. The
+# mkdir stub creates the competing link at exactly that point.
+other="$fixture/other-checkout"
+link="$fixture/brew/Library/Taps/codeswhat-ci/homebrew-tap"
+mkdir -p "$other"
+real_mkdir="$(command -v mkdir)"
+cat > "$fixture/bin/mkdir" <<SH
+#!/usr/bin/env bash
+"$real_mkdir" "\$@" || exit
+case "\${!#}" in */codeswhat-ci) ln -s "$other" "$link" ;; esac
+SH
+chmod +x "$fixture/bin/mkdir"
+rm -f "$fixture/audit-calls"
+rc=0
+out="$(bash "$fixture/repo/scripts/audit-casks.sh" careerrat 2>&1)" || rc=$?
+rm -f "$fixture/bin/mkdir"
+if [ "$rc" -ne 2 ] || ! grep -q 'another audit may be running' <<<"$out"; then
+  printf 'Expected a lost link race to exit 2, got %s\n%s\n' "$rc" "$out" >&2
+  exit 1
+fi
+[ ! -e "$fixture/audit-calls" ]
+[ "$(readlink "$link")" = "$other" ]
+[ -z "$(ls -A "$other")" ]
+rm -f "$link"
+
 printf 'Isolated trust, audit failure and cleanup checks passed.\n'
