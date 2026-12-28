@@ -61,8 +61,9 @@ After installing idlescreen, open IdleScreen and choose **Finish Mac Setup**.
 Click **Register IdleScreen**, then follow the next step to pick it as your
 screen saver in System Settings.
 
-On first launch, Mouthtype downloads its speech model. Grant Microphone and
-Accessibility access when prompted.
+On first launch, Mouthtype downloads its speech model. Grant Microphone access
+when prompted. Accessibility access is optional. It lets Mouthtype paste for you
+and use the Fn key.
 
 Install CareerRat with npm:
 
@@ -121,8 +122,8 @@ Homebrew can skip self-updating casks like Dilated during bulk upgrades.
 When you name the cask, neither the dry run nor the upgrade needs `--greedy`.
 
 If Homebrew lists an upgrade, turn off closed-lid mode before preparing
-Dilated. Within ten minutes of preparation, run the upgrade and reopen
-Dilated to restore eligible timers with their original deadlines.
+Dilated. Run the upgrade within ten minutes of preparation, then reopen
+Dilated to restore unexpired timers with their original deadlines.
 
 ```bash
 dilated prepare-update
