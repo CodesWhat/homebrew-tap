@@ -11,15 +11,19 @@ name: cask-install-smoke
 # an upstream outage or a slow queue would turn the required check red for
 # changes that have nothing to do with it. It is not a required check. A cask
 # that fails here is a real install problem, so read the log rather than
-# re-running it.
+# re-running it. The exception is a job with no runner and no steps: GitHub had
+# no Mac free and nothing was tested (52236383538, 52260782242).
+#
+# Daily, so a post-merge run that never got a Mac is made up by the next
+# scheduled one. A run takes about 90 seconds.
 
 on:
   schedule:
-    - cron: "23 5 * * 2"
+    - cron: "23 5 * * *"
   workflow_dispatch: {}
   # Only when the workflow or the script itself changes. Each cask publisher
   # already goes through cask-ci.yml, and cask-pr-merge.yml dispatches this
-  # workflow on main after it merges a cask PR. The weekly run covers the rest.
+  # workflow on main after it merges a cask PR. The daily run covers the rest.
   pull_request:
     paths:
       - ".github/workflows/cask-install-smoke.yml"
