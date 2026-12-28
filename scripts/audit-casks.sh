@@ -88,7 +88,12 @@ if [ -e "$tap_dir" ] || [ -L "$tap_dir" ]; then
   exit 2
 fi
 mkdir -p "$(dirname "$tap_dir")"
-ln -s "$PWD" "$tap_dir"
+# -n: if another audit made the link since the check above, plain `ln -s` follows
+# it, drops a stray link inside that checkout, and then audits that checkout.
+if ! ln -sn "$PWD" "$tap_dir"; then
+  echo "ERROR  could not link $tap_dir; another audit may be running." >&2
+  exit 2
+fi
 audit_config=""
 trap '
   rm -f "$tap_dir"
